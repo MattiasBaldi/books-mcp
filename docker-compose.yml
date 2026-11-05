@@ -1,0 +1,23 @@
+name: books
+
+services:
+  books-mcp:
+    build: .
+    container_name: books-mcp
+    restart: unless-stopped
+    init: true
+    # Same uid as the mb-server user, so the index stays writable from the host.
+    user: "1000:1000"
+    # Indexing peaks around 1 GB (one large PDF); searching needs far less.
+    mem_limit: 1536m
+    environment:
+      BOOKS_DIR: /data/books
+      BOOKS_DB: /data/index/books.db
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8766"
+      MCP_ALLOWED_HOSTS: "${TAILSCALE_IP}:*,127.0.0.1:*,localhost:*"
+    volumes:
+      - ./data/books:/data/books:ro
+      - ./data/index:/data/index
+    ports:
+      - "${TAILSCALE_IP}:8766:8766"
