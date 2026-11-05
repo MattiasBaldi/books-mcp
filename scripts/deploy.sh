@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Deploy to mb-server over Tailscale SSH: sync the books, pull the pushed code, rebuild, update the index.
+# Deploy to mb-server over Tailscale SSH: push the code to the server's repo, sync the books, rebuild, update the index.
+# The server never talks to GitHub; it gets the code from the `server` git remote (see README).
 set -euo pipefail
 
 HOST="${DEPLOY_HOST:-mb-server@mb-server}"
@@ -25,6 +26,9 @@ if [[ "$(git rev-parse HEAD)" != "$(git rev-parse '@{u}')" ]]; then
   exit 1
 fi
 
+echo "==> Pushing code to $HOST"
+git push -q server HEAD:main
+
 if (( SYNC_BOOKS )); then
   echo "==> Syncing books from $BOOKS_SRC"
   rsync -rt --delete --prune-empty-dirs \
@@ -32,9 +36,8 @@ if (( SYNC_BOOKS )); then
     -e "tailscale ssh" "$BOOKS_SRC/" "$HOST:$REMOTE_DIR/data/books/"
 fi
 
-echo "==> Pulling, rebuilding and indexing on $HOST"
+echo "==> Rebuilding and indexing on $HOST"
 tailscale ssh "$HOST" "set -e
   cd $REMOTE_DIR
-  git pull --ff-only -q
   docker compose up -d --build --quiet-pull
   docker compose exec -T books-mcp books-mcp index"

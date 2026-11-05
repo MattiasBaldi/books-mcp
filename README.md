@@ -33,18 +33,25 @@ they need OCR before they are searchable.
 From the Mac, with the code committed and pushed:
 
 ```bash
-./scripts/deploy.sh             # sync books, pull + rebuild on the server, update the index
-./scripts/deploy.sh --no-books  # code only
+./scripts/deploy.sh             # push code to the server, sync books, rebuild, update the index
+./scripts/deploy.sh --no-books  # skip the book sync
 ```
 
 `BOOKS_SRC` (default `~/Developer/itu/Bøger`) and `DEPLOY_HOST` (default `mb-server@mb-server`) can be overridden.
-The server pulls from GitHub with a read-only deploy key (`github-books-mcp` host alias in `~/.ssh/config`).
 
-First time on the server:
+GitHub is the main remote. The server has no GitHub access: the Mac pushes to a second remote, `server`, a
+plain repo at `~/books-mcp` on mb-server that checks out on push (`receive.denyCurrentBranch updateInstead`).
+
+First-time setup:
 
 ```bash
-git clone git@github-books-mcp:MattiasBaldi/books-mcp.git ~/books-mcp
+# on mb-server
+git init -b main ~/books-mcp && git -C ~/books-mcp config receive.denyCurrentBranch updateInstead
 cd ~/books-mcp && echo "TAILSCALE_IP=$(tailscale ip -4)" > .env && mkdir -p data/books data/index
+
+# in the local clone
+git remote add server mb-server@mb-server:books-mcp
+git config core.sshCommand "tailscale ssh" && git config ssh.variant simple
 ```
 
 ## Client
