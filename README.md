@@ -57,10 +57,10 @@ git config core.sshCommand "tailscale ssh" && git config ssh.variant simple
 ## Client
 
 ```json
-{ "mcpServers": { "books": { "type": "http", "url": "http://100.74.61.64:8766/mcp" } } }
+{ "mcpServers": { "books": { "type": "http", "url": "http://<tailscale-ip>:8766/mcp" } } }
 ```
 
-or `claude mcp add --scope user --transport http books http://100.74.61.64:8766/mcp`.
+or `claude mcp add --scope user --transport http books http://<tailscale-ip>:8766/mcp`.
 
 ## Local use
 
